@@ -1,0 +1,29 @@
+{
+    "manifest_version": 3,
+    "name": "Sign Language Live Captions",
+    "version": "1.0",
+    "description": "Live captions for Sign Language on Google Meet using local AI.",
+    "permissions": [
+        "activeTab",
+        "scripting"
+    ],
+    "host_permissions": [
+        "https://meet.google.com/*",
+        "https://detect.roboflow.com/*",
+        "https://*.roboflow.com/*"
+    ],
+    "action": {
+        "default_popup": "popup.html"
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "https://meet.google.com/*"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "run_at": "document_idle"
+        }
+    ]
+}

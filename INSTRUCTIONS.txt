@@ -1,0 +1,27 @@
+HOW TO USE THIS TOOL
+
+STEP 1: START THE AI SERVER
+---------------------------
+1. Inside this folder, double-click "Start_Sign_Server.exe" (or "sign_detection_server" if you see that).
+2. A black terminal window will open.
+3. Wait until you see: "Uvicorn running on http://0.0.0.0:5000".
+4. MINIMIZE this window (DO NOT CLOSE IT).
+
+STEP 2: INSTALL THE CHROME EXTENSION
+------------------------------------
+1. Open Google Chrome.
+2. In the address bar, type: chrome://extensions
+3. In the top-right corner, turn on the "Developer mode" switch.
+4. Click the "Load unpacked" button (top-left).
+5. Browse to this folder and select the "extension" folder.
+6. The "Sign Language Live Captions" card should appear.
+
+STEP 3: USE ON GOOGLE MEET
+--------------------------
+1. Go to https://meet.google.com and start a meeting.
+2. Make sure your camera is on.
+3. Open the "Chat" sidebar (IMPORTANT: Chat must be open for auto-sending).
+4. Start signing! The tool will:
+   - Show captions at the bottom.
+   - Speak the words aloud.
+   - Type the words into the chat for you.
