@@ -62,37 +62,69 @@ function handleActions(text) {
 }
 
 // --- AUTO SEND TO CHAT ---
+// --- AUTO SEND TO CHAT ---
 function sendToChat(text) {
     try {
-        // 1. Find the Text Area
-        const textarea = document.querySelector('textarea[name="chatTextInput"], textarea[aria-label*="Send a message"]');
+        console.log("Attempting to send to chat:", text);
+
+        // 1. Find the Text Area (Google Meet & Webex support)
+        const textarea = document.querySelector(
+            'textarea[name="chatTextInput"],' + // Google Meet
+            'textarea[aria-label*="Send a message"],' + // Google Meet Generic
+            'div[role="textbox"][aria-label*="message"],' + // Common Webex/Teams
+            'div[data-testid="chat-input-text-area"],' + // Some Webex versions
+            'div[contenteditable="true"][role="textbox"]' // Generic Fallback
+        );
 
         if (!textarea) {
-            console.log("Chat sending skipped: Chat window not open.");
+            console.warn("Chat sending skipped: Chat window not found/open.");
             return;
         }
 
         // 2. Simulate Typing (Robust for React/Angular)
         textarea.focus();
 
-        // Using execCommand is often the most reliable way to trigger React 'onChange'
+        // Method A: execCommand (Legacy but reliable)
         const success = document.execCommand('insertText', false, text);
 
-        // Fallback if execCommand fails
+        // Method B: Direct manipulation if A fails
         if (!success) {
-            textarea.value = text;
+            if (textarea.tagName === 'TEXTAREA' || textarea.tagName === 'INPUT') {
+                const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value").set;
+                nativeInputValueSetter.call(textarea, text);
+            } else {
+                textarea.innerText = text; // contenteditable
+            }
+
+            // Dispatch input events
             textarea.dispatchEvent(new Event('input', { bubbles: true }));
+            textarea.dispatchEvent(new Event('change', { bubbles: true }));
         }
 
-        // 3. Find Send Button (next to textarea)
+        // 3. Trigger Send (Try 'Enter' key first, then Button)
         setTimeout(() => {
-            const sendButton = document.querySelector('button[aria-label*="Send"], div[role="button"][aria-label*="Send"]');
+            // Webex often sends on Enter
+            const enterEvent = new KeyboardEvent('keydown', {
+                bubbles: true, cancelable: true, keyCode: 13, key: 'Enter', code: 'Enter'
+            });
+            textarea.dispatchEvent(enterEvent);
+
+            // Google Meet & others often valid Send Button
+            const sendButton = document.querySelector(
+                'button[aria-label*="Send"],' +
+                'div[role="button"][aria-label*="Send"],' +
+                'button[data-testid="chat-send-button"]' // Webex specific
+            );
 
             if (sendButton) {
                 if (!sendButton.disabled && sendButton.getAttribute('aria-disabled') !== 'true') {
                     sendButton.click();
-                    console.log("Sent to chat:", text);
+                    console.log("Clicked Send button.");
+                } else {
+                    console.log("Send button found but disabled.");
                 }
+            } else {
+                console.log("No send button found, relying on Enter key.");
             }
         }, 100);
 
@@ -143,13 +175,13 @@ async function captureAndPredict() {
 
         // Send to local server
         // Send to Roboflow Hosted Inference API
-        const modelEndpoint = "asl-dataset-p9yw8-6kr2e/1";
-        const apiKey = "d5oPu9yzIlN4HgpODhSw";
+        const modelEndpoint = "asl-dataset-p9yw8-ay3wr";
+        const apiKey = "XwZroqwz7q0jK3TWLCin";
         const uploadURL = `https://detect.roboflow.com/${modelEndpoint}?api_key=${apiKey}`;
 
         const response = await fetch(uploadURL, {
             method: "POST",
-            headers: { 
+            headers: {
                 "Content-Type": "application/x-www-form-urlencoded"
             },
             body: base64Image
@@ -160,7 +192,7 @@ async function captureAndPredict() {
             // Roboflow returns predictions array
             if (data.predictions && data.predictions.length > 0) {
                 // Get best prediction
-                const bestPrediction = data.predictions.reduce((prev, current) => 
+                const bestPrediction = data.predictions.reduce((prev, current) =>
                     (prev.confidence > current.confidence) ? prev : current
                 );
 
