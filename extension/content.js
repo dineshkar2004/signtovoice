@@ -175,7 +175,7 @@ async function captureAndPredict() {
 
         // Send to local server
         // Send to Roboflow Hosted Inference API
-        const modelEndpoint = "asl-dataset-p9yw8-ay3wr";
+        const modelEndpoint = "asl-dataset-p9yw8-ay3wr/1";
         const apiKey = "XwZroqwz7q0jK3TWLCin";
         const uploadURL = `https://detect.roboflow.com/${modelEndpoint}?api_key=${apiKey}`;
 
