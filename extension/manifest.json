@@ -11,7 +11,8 @@
         "https://meet.google.com/*",
         "https://*.webex.com/*",
         "https://detect.roboflow.com/*",
-        "https://*.roboflow.com/*"
+        "https://*.roboflow.com/*",
+        "https://warm-granita-139ca3.netlify.app/*"
     ],
     "action": {
         "default_popup": "popup.html"
